@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iCloud Reminders for Windows</title>
+<meta name="description" content="Your Apple / iCloud Reminders in the Windows 11 notification center. A Windhawk mod plus a small Python sync.">
+<style>
+  :root {
+    --bg: #0f1115; --fg: #e8e8ea; --muted: #9a9ca3; --accent: #4cc2ff;
+    --panel: rgba(44, 46, 52, .92); --panel-border: rgba(255,255,255,.08);
+    --card-radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: radial-gradient(1200px 600px at 70% -10%, #1d2a3a 0%, var(--bg) 60%);
+    color: var(--fg); font: 16px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 24px 80px; }
+  header.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+  h1 { font: 600 44px/1.15 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 0 0 16px; letter-spacing: -.5px; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 28px; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 6px; text-decoration: none;
+         font-weight: 600; border: 1px solid var(--panel-border); color: var(--fg); background: #22252c; }
+  .btn.primary { background: var(--accent); color: #062033; border-color: transparent; }
+
+  /* Mock of the notification center */
+  .flyout { width: 360px; margin-left: auto; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+  .panel { background: var(--panel); border: 1px solid var(--panel-border); padding: 0 16px 16px; }
+  .panel.top { border-radius: var(--card-radius) var(--card-radius) 0 0; }
+  .panel.mid { border-top: none; }
+  .panel.bottom { border-radius: 0 0 var(--card-radius) var(--card-radius); border-top: none; padding-bottom: 14px; }
+  .panel-title { display: flex; justify-content: space-between; align-items: center; height: 48px; font-size: 14px; }
+  .small { font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; gap: 4px; margin: 4px 0 20px; font-size: 12px; }
+  .tab { padding: 3px 8px 4px; border-radius: 4px; color: #c9cad0; }
+  .tab.on { background: rgba(255,255,255,.2); color: #fff; font-weight: 600; }
+  .tab b { font-weight: 400; color: #85878e; margin-left: 4px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0a84ff; margin-right: 5px; }
+  .item { display: grid; grid-template-columns: 20px 1fr auto; margin-bottom: 14px; font-size: 13px; }
+  .ring { width: 10px; height: 10px; border: 1.5px solid #0a84ff; border-radius: 50%; margin-top: 5px; }
+  .ring.orange { border-color: #ff9f0a; }
+  .meta { font-size: 12px; color: var(--muted); }
+  .late { color: #ff99a4; }
+  .flag { color: #ffb900; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; height: 48px; font-size: 14px; }
+
+  section { margin-top: 88px; }
+  h2 { font: 600 28px/1.2 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .box { background: #181b21; border: 1px solid var(--panel-border); border-radius: 10px; padding: 20px; }
+  .box h3 { margin: 0 0 6px; font-size: 16px; }
+  .box p { margin: 0; color: var(--muted); font-size: 14px; }
+  ol.steps { padding-left: 20px; }
+  ol.steps li { margin-bottom: 14px; }
+  pre { background: #12151a; border: 1px solid var(--panel-border); border-radius: 8px; padding: 14px 16px;
+        overflow-x: auto; font: 13px/1.6 "Cascadia Code", Consolas, monospace; color: #d7dae0; }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: .92em; }
+  footer { margin-top: 88px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--panel-border); padding-top: 24px; }
+  @media (max-width: 860px) {
+    header.hero { grid-template-columns: 1fr; }
+    .flyout { margin: 0 auto; }
+    .grid { grid-template-columns: 1fr; }
+    h1 { font-size: 34px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>Your iCloud Reminders, right in the Windows 11 notification center</h1>
+      <p class="lead">A Windhawk mod that adds a native-looking Reminders card between your
+        notifications and the calendar, kept in sync with your iPhone by a small background helper.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/gabrielfgularte/icloud-reminders-for-windows#setup">Get started</a>
+        <a class="btn" href="https://github.com/gabrielfgularte/icloud-reminders-for-windows">View on GitHub</a>
+      </div>
+    </div>
+
+    <div class="flyout" aria-label="Illustration of the notification center with the Reminders card">
+      <div class="panel top">
+        <div class="panel-title"><span>Notifications</span><span class="small">Clear all</span></div>
+        <div class="small" style="padding-bottom:6px">No new notifications</div>
+      </div>
+      <div class="panel mid">
+        <div class="panel-title"><span>Reminders</span><span class="small">Updated 2:58 PM</span></div>
+        <div class="tabs">
+          <span class="tab">Urgent<b>1</b></span>
+          <span class="tab on">Today<b>4</b></span>
+          <span class="tab">Scheduled<b>9</b></span>
+          <span class="tab"><span class="dot"></span>Groceries<b>6</b></span>
+        </div>
+        <div class="item"><span class="ring"></span><div>Renew passport<div class="meta late">Yesterday · Personal</div></div><span class="flag">⚑</span></div>
+        <div class="item"><span class="ring"></span><div>Call the dentist<div class="meta">Today, 10:00 AM · Personal</div></div><span></span></div>
+        <div class="item"><span class="ring orange"></span><div>Buy coffee beans<div class="meta">Today · Groceries</div></div><span></span></div>
+        <div class="item" style="margin-bottom:0"><span class="ring"></span><div>Send the monthly report<div class="meta">Today, 5:00 PM · Work</div></div><span class="late">⏰</span></div>
+      </div>
+      <div class="panel bottom">
+        <div class="cal-head"><span>Tuesday, December 1</span><span class="small">⌃</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="box"><h3>Feels native</h3><p>Fits into the notification center like one of its own panels: same materials, fonts, dividers and scrollbar.</p></div>
+      <div class="box"><h3>Tabs you choose</h3><p>Urgent, Today, Scheduled, Flagged, All, Completed or any of your lists, in the order you set.</p></div>
+      <div class="box"><h3>Same order as your iPhone</h3><p>Each list's manual order, and the order you drag reminders into in smart lists such as Today.</p></div>
+      <div class="box"><h3>Fast, quiet sync</h3><p>After the first download, each refresh only asks iCloud for what changed, in about a second.</p></div>
+      <div class="box"><h3>Private</h3><p>Your password stays in Windows Credential Manager. The mod only reads a local file and never touches the network.</p></div>
+      <div class="box"><h3>Your language</h3><p>Dates and labels in English or Portuguese (Brazil), following Windows.</p></div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2>Setup</h2>
+    <ol class="steps">
+      <li>Install <a href="https://www.python.org/downloads/">Python 3.10+</a> and <a href="https://windhawk.net">Windhawk</a>.</li>
+      <li>Download the repository and set up the collector:
+<pre>cd icloud-reminders-for-windows\collector
+py -m pip install -r requirements.txt
+py reminders_collector.py login     # Apple ID, password, 2FA code
+py reminders_collector.py test
+py reminders_collector.py install   # starts with Windows</pre></li>
+      <li>In Windhawk, install <strong>iCloud Reminders in Notification Center</strong>.</li>
+      <li>Press <strong>Win+N</strong>. Choose tabs in the mod's settings in Windhawk.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="lead" style="font-size:16px">Apple has no public Reminders API on Windows, and current iCloud Reminders
+      no longer sync over CalDAV. The collector signs in to iCloud's web API through
+      <a href="https://github.com/timlaing/pyicloud">pyicloud</a> and writes your reminders to a local file;
+      the Windhawk mod reads that file and draws the card. That API is unofficial, so Apple may change it.</p>
+  </section>
+
+  <footer>
+    Not affiliated with Apple or Microsoft. iCloud and Reminders are trademarks of Apple Inc.
+    Licensed under GPL-3.0. ·
+    <a href="https://github.com/gabrielfgularte/icloud-reminders-for-windows/blob/main/ROADMAP.md">Roadmap</a>
+  </footer>
+</div>
+</body>
+</html>

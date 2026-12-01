@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Personal data - the collector keeps these in %LOCALAPPDATA%, but never commit them
+reminders.json
+state.json
+config.json
+session/
+*.log
+
+# OS / editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
