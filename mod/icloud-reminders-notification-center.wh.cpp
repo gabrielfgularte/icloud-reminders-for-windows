@@ -22,6 +22,8 @@ Adds a card with your Apple Reminders to the Windows 11 notification center
 by smart list (Urgent, Today, Scheduled, Flagged, All, Completed) or by any of
 your own lists.
 
+![Reminders card in the notification center](https://raw.githubusercontent.com/gabrielfgularte/icloud-reminders-for-windows/main/docs/screenshot.png)
+
 ## How it works
 
 Apple has no public Reminders API on Windows, and current iCloud Reminders no

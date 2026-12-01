@@ -9,6 +9,8 @@ It fits in like a native panel, follows the order you see in the Reminders app
 and updates in the background. More pieces are planned - see the
 [roadmap](ROADMAP.md).
 
+![Reminders card in the Windows 11 notification center](docs/screenshot.png)
+
 Today the project has two parts:
 
 | Part | What it does |
