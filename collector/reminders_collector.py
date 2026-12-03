@@ -43,7 +43,7 @@ from types import SimpleNamespace
 from typing import Any
 from zoneinfo import ZoneInfo
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 APP_NAME = "iCloudRemindersForWindows"
 LEGACY_APP_NAMES = ["iCloudRemindersWidget"]  # data folders of older versions
@@ -178,6 +178,17 @@ def read_previous_payload() -> dict[str, Any]:
     return {}
 
 
+def _iso_to_ts(value: Any, default: datetime) -> int:
+    """Unix time of an ISO timestamp from an older payload (falls back to `default`)."""
+    try:
+        dt = datetime.fromisoformat(value)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=local_tz())
+        return int(dt.timestamp())
+    except (TypeError, ValueError):
+        return int(default.timestamp())
+
+
 def status_payload(status: str, message: str, keep_data: bool = True) -> dict[str, Any]:
     """Payload for non-OK states; keeps the last known reminders so the widget still has content."""
     now = datetime.now(local_tz())
@@ -187,6 +198,7 @@ def status_payload(status: str, message: str, keep_data: bool = True) -> dict[st
         "status": status,
         "message": message,
         "updated_at": previous.get("updated_at", now.isoformat(timespec="seconds")),
+        "updated_ts": previous.get("updated_ts") or _iso_to_ts(previous.get("updated_at"), now),
         "updated_text": previous.get("updated_text", ""),
         "checked_at": now.isoformat(timespec="seconds"),
         "locale": previous.get("locale", "en"),
@@ -669,6 +681,7 @@ class Collector:
             "status": "ok",
             "message": "",
             "updated_at": now.isoformat(timespec="seconds"),
+            "updated_ts": int(now.timestamp()),
             "updated_text": format_time(now, strings),
             "checked_at": now.isoformat(timespec="seconds"),
             "locale": locale,

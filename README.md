@@ -114,8 +114,6 @@ it looks native.
   read access to *ALL APPLICATION PACKAGES* on the data folder, because the
   notification center is a sandboxed app.
 - **"iCloud session expired"** - run `login` again.
-- **The first Win+N after installing or updating the mod hangs** - Windows
-  restarts the notification center; the next opens are normal.
 - **The card doesn't appear** - enable logging for the mod in Windhawk, open
   Win+N and look for `Card inserted` in the log.
 - **Collector log** - `%LOCALAPPDATA%\iCloudRemindersForWindows\collector.log`.
